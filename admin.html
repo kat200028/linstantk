@@ -515,6 +515,7 @@
       <div class="page-title">Tarifs</div>
       <div class="page-sub">Modifiez vos prestations et prix — puis cliquez <strong>Enregistrer</strong></div>
       <button class="btn-save" onclick="completerPacksNoel()" style="margin-bottom:16px">🎄 Compléter les packs de Noël manquants</button>
+      <button class="btn-save" onclick="toutReactiver()" style="margin-bottom:16px;margin-left:8px">✅ Tout réactiver (retirer tous les indisponibles)</button>
       <div id="tarifsEditor" style="padding-bottom:90px"></div>
     </div>
 
@@ -2735,6 +2736,12 @@ function updateTarif(ci, ii, field, val) {
 
 function toggleCategorieIndisponible(ci, val) {
   tarifsData[ci].items.forEach(item => item.indisponible = val);
+  buildTarifsEditor(tarifsData);
+}
+
+function toutReactiver() {
+  if (!confirm('Retirer "Indisponible" sur TOUTES les prestations, dans toutes les catégories ?')) return;
+  tarifsData.forEach(cat => cat.items.forEach(item => item.indisponible = false));
   buildTarifsEditor(tarifsData);
 }
 
