@@ -778,21 +778,24 @@ function renderCal() {
 // prestations sans jamais réinitialiser/cacher le récap déjà affiché.
 function renderSlotsList(dateStr, slots, label) {
   document.getElementById('slotsPanelTitle').textContent = '📅 ' + label.charAt(0).toUpperCase() + label.slice(1);
-  document.getElementById('slotsList').innerHTML = slots.map(s => {
+  // Les créneaux déjà pris par quelqu'un d'autre ne sont pas affichés du tout
+  // (on ne montre jamais à une cliente l'agenda d'une autre) : seuls les
+  // créneaux libres et ceux rendus "trop longs" par sa propre sélection
+  // apparaissent, avec une explication pour ces derniers.
+  const slotsAffiches = slots.filter(s => statutCreneau(dateStr, s) !== 'pris');
+  if (!slotsAffiches.length) {
+    document.getElementById('slotsList').innerHTML = '<p style="color:var(--gray);font-size:0.9rem">😕 Aucun créneau disponible ce jour-là.</p>';
+    return;
+  }
+  document.getElementById('slotsList').innerHTML = slotsAffiches.map(s => {
     const statut = statutCreneau(dateStr, s);
     if (statut === 'libre') {
       const selectedCls = s === selectedSlot ? ' selected' : '';
       return `<button class="slot-btn${selectedCls}" onclick="selectSlot('${dateStr}','${s}','${label}')">${s}</button>`;
     }
-    const message = statut === 'trop_long'
-      ? '⚠️ Prestation trop longue pour cet horaire — essayez un autre créneau, ou contactez-moi sur Instagram en cas de doute.'
-      : '🔒 Ce créneau est déjà réservé par quelqu\'un d\'autre.';
-    const couleurs = statut === 'trop_long'
-      ? 'background:#FFFBEB;border:1px solid #FDE68A;color:#92400E'
-      : 'background:#F3F4F6;border:1px solid #E5E7EB;color:#6B7280';
-    return `<div class="slot-btn slot-indispo" style="${couleurs};cursor:not-allowed;text-align:left;display:block;width:100%">
+    return `<div class="slot-btn slot-indispo" style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;cursor:not-allowed;text-align:left;display:block;width:100%">
       <div style="font-weight:800;text-decoration:line-through">${s}</div>
-      <div style="font-size:0.78rem;font-weight:600;margin-top:2px">${message}</div>
+      <div style="font-size:0.78rem;font-weight:600;margin-top:2px">⚠️ Prestation trop longue pour cet horaire — essayez un autre créneau, ou contactez-moi sur Instagram en cas de doute.</div>
     </div>`;
   }).join('');
 }
