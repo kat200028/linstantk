@@ -2595,10 +2595,14 @@ async function saveDispo() {
 }
 
 /* ══ TARIFS EDITOR ══ */
+function normaliserNomCategorie(nom) {
+  return String(nom || '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+}
+
 function completerPacksNoel() {
   const packsDefaut = DEFAULT_TARIFS.find(c => c.id === 'pack');
   if (!packsDefaut) return;
-  let cat = tarifsData.find(c => c.id === 'pack' || c.nom.toLowerCase() === 'pack');
+  let cat = tarifsData.find(c => c.id === 'pack' || normaliserNomCategorie(c.nom) === 'pack');
   if (!cat) {
     cat = JSON.parse(JSON.stringify(packsDefaut));
     cat.items = [];
