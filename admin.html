@@ -516,6 +516,7 @@
       <div class="page-sub">Modifiez vos prestations et prix — puis cliquez <strong>Enregistrer</strong></div>
       <button class="btn-save" onclick="completerPacksNoel()" style="margin-bottom:16px">🎄 Compléter les packs de Noël manquants</button>
       <button class="btn-save" onclick="toutReactiver()" style="margin-bottom:16px;margin-left:8px">✅ Tout réactiver (retirer tous les indisponibles)</button>
+      <div id="tarifsQuickNav" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5"></div>
       <div id="tarifsEditor" style="padding-bottom:90px"></div>
     </div>
 
@@ -2625,9 +2626,17 @@ function buildTarifsEditor(tarifs) {
   tarifsData = JSON.parse(JSON.stringify(tarifs));
   const container = document.getElementById('tarifsEditor');
   container.innerHTML = '';
+
+  const nav = document.getElementById('tarifsQuickNav');
+  nav.innerHTML = tarifsData.map((cat, ci) =>
+    `<button class="btn-block-num" onclick="document.getElementById('tarif-cat-${ci}').scrollIntoView({behavior:'smooth',block:'start'})" style="font-size:0.85rem;padding:8px 14px">${cat.emoji} ${cat.nom}</button>`
+  ).join('');
+
   tarifsData.forEach((cat, ci) => {
     const box = document.createElement('div');
     box.className = 'tarif-cat';
+    box.id = `tarif-cat-${ci}`;
+    box.style.scrollMarginTop = '70px';
     box.innerHTML = `
       <div class="tarif-cat-header">
         <span style="font-size:1.4rem">${cat.emoji}</span>
