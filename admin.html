@@ -508,6 +508,10 @@
         <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
       </div>
       <div class="cal-month-grid agenda-grid" id="agendaGrid"></div>
+
+      <div class="page-title" style="font-size:1.1rem;margin-top:36px">📋 Prochains rendez-vous</div>
+      <div class="page-sub">RDV clientes et perso à venir, par ordre de date</div>
+      <div id="agendaListe"></div>
     </div>
 
     <!-- TARIFS -->
@@ -2406,6 +2410,49 @@ function renderAgenda() {
     cell.onclick = () => ouvrirAgendaJour(dateStr);
     grid.appendChild(cell);
   }
+
+  renderAgendaListe();
+}
+
+function toutesLesDatesAvenir() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dates = new Set();
+  allBookings.forEach(b => {
+    if (b.status !== 'Accepté' && b.status !== 'En attente') return;
+    const key = /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : getDateKeyAdmin(b.date);
+    if (!key) return;
+    if (new Date(key + 'T00:00:00') >= today) dates.add(key);
+  });
+  Object.keys(evenementsPerso).forEach(dateStr => {
+    if (evenementsPerso[dateStr].length && new Date(dateStr + 'T00:00:00') >= today) dates.add(dateStr);
+  });
+  return Array.from(dates).sort();
+}
+
+function renderAgendaListe() {
+  const container = document.getElementById('agendaListe');
+  const dates = toutesLesDatesAvenir();
+  if (!dates.length) { container.innerHTML = '<p class="no-slots">Rien de prévu pour le moment.</p>'; return; }
+
+  container.innerHTML = dates.map(dateStr => {
+    const d = new Date(dateStr + 'T00:00:00');
+    const label = JOURS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+    const { tout } = evenementsDuJour(dateStr);
+    const lignes = tout.map(item => item.type === 'rdv'
+      ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+          <span>💅</span>
+          <div style="flex:1"><strong>${item.data.creneau || '?'}</strong> — ${item.data.prenom} ${item.data.nom} <span style="color:var(--gray)">(${item.data.prestation||''})</span></div>
+        </div>`
+      : `<div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+          <span>📌</span>
+          <div style="flex:1"><strong>${item.data.heure || ''}</strong> — ${item.data.titre}</div>
+        </div>`
+    ).join('');
+    return `<div class="rdv-card" style="margin-bottom:12px;cursor:pointer" onclick="ouvrirAgendaJour('${dateStr}')">
+      <div class="rdv-datebar"><span class="rdv-datebar-date">📅 ${label.charAt(0).toUpperCase() + label.slice(1)}</span></div>
+      <div class="rdv-card-body" style="padding:10px 20px">${lignes}</div>
+    </div>`;
+  }).join('');
 }
 
 function ouvrirAgendaJour(dateStr) {
