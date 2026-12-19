@@ -1742,9 +1742,11 @@ function formatDateFr(dateStr) {
 function getSortKey(dateStr) {
   if (!dateStr) return '9999-99-99';
   const datePart = dateStr.split('T')[0];
-  if (datePart.includes('-')) return datePart;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return datePart;
   if (datePart.includes('/')) { const [d,m,y] = datePart.split('/'); return `${y}-${m}-${d}`; }
-  return datePart;
+  // Libellé "vendredi 9 janvier" sans année : on le normalise pour qu'il se compare bien aux dates ISO
+  const cle = getDateKeyAdmin(datePart);
+  return cle || datePart;
 }
 
 function renderBookings() {
