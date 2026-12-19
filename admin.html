@@ -2365,7 +2365,7 @@ function evenementsDuJour(dateStr) {
 }
 
 function getDateKeyAdmin(dateLabel) {
-  // Reconstitue une clé AAAA-MM-JJ à partir d'un libellé "lundi 12 janvier" si besoin
+  // Reconstitue une clé AAAA-MM-JJ à partir d'un libellé "lundi 12 janvier" (sans année)
   if (!dateLabel) return '';
   if (/^\d{4}-\d{2}-\d{2}/.test(dateLabel)) return dateLabel.slice(0,10);
   const m = dateLabel.match(/(\d{1,2})\s+(\w+)/);
@@ -2373,7 +2373,15 @@ function getDateKeyAdmin(dateLabel) {
   const jour = parseInt(m[1]);
   const moisIdx = MOIS.findIndex(mm => mm.toLowerCase() === m[2].toLowerCase());
   if (moisIdx === -1) return '';
-  const annee = (agendaYear || new Date().getFullYear());
+  // Le libellé ne porte pas l'année : on choisit, entre l'année en cours et la suivante,
+  // celle qui donne la date la plus proche d'aujourd'hui (évite l'erreur en fin d'année
+  // pour une date de janvier qui appartient en fait à l'année suivante).
+  const aujourdHui = new Date(); aujourdHui.setHours(0,0,0,0);
+  const anneeActuelle = aujourdHui.getFullYear();
+  const candidatCetteAnnee = new Date(anneeActuelle, moisIdx, jour);
+  const candidatAnneeSuivante = new Date(anneeActuelle + 1, moisIdx, jour);
+  const ecart = d => Math.abs(d.getTime() - aujourdHui.getTime());
+  const annee = ecart(candidatCetteAnnee) <= ecart(candidatAnneeSuivante) ? anneeActuelle : anneeActuelle + 1;
   return `${annee}-${String(moisIdx+1).padStart(2,'0')}-${String(jour).padStart(2,'0')}`;
 }
 
