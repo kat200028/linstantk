@@ -1840,6 +1840,7 @@ function renderBookings() {
       return `<div class="rdv-card ${cls}" id="card-${b.row}">
         <div class="rdv-datebar">
           <span class="rdv-datebar-date">📅 ${b.date ? formatDateFr(b.date) : 'Sans date'}</span>
+          <span style="font-size:0.65rem;color:#999;background:#fff;padding:2px 6px;border-radius:6px">[brut: "${b.date}" → clé: "${getSortKey(b.date)}"]</span>
           ${b.creneau ? `<span class="rdv-datebar-heure">🕐 ${b.creneau}</span>` : ''}
           <button class="btn-block-num" onclick="ouvrirDeplacerRdv(${b.row})" title="Déplacer ce RDV (changer date/heure)">📅✏️</button>
           <button class="btn-block-num" onclick="modifierPresta(${b.row}, '${String(b.prestation||'').replace(/'/g,"\\'")}')" title="Modifier/ajouter une prestation">💅✏️</button>
