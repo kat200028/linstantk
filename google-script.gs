@@ -26,7 +26,7 @@ function doPost(e) {
         data.nom || '',
         texteBrut(data.telephone),
         data.prestation || '',
-        data.date || '',
+        texteBrut(data.date),
         data.creneau || '',
         bloque ? 'Refusé' : 'En attente',
         texteBrut(data.message),
@@ -47,7 +47,7 @@ function doPost(e) {
     if (data.action === 'reschedule') {
       const s = getSheet('RDV');
       const row = parseInt(data.row);
-      s.getRange(row, 6).setValue(data.date || '');
+      s.getRange(row, 6).setValue(texteBrut(data.date));
       s.getRange(row, 7).setValue(data.creneau || '');
       return jsonResponse({ success: true });
     }
@@ -67,7 +67,7 @@ function doPost(e) {
         data.nom || '',
         texteBrut(data.telephone),
         data.prestation || '',
-        data.date || '',
+        texteBrut(data.date),
         data.creneau || '',
         data.status || 'Accepté',
         texteBrut(data.message),
